@@ -1,7 +1,7 @@
 /* Deeli · service worker: de app werkt volledig zonder verbinding.
    Alles komt meteen uit de cache (snel openen); op de achtergrond wordt een nieuwe versie opgehaald,
    die je bij de volgende start ziet. Verhoog VERSION bij elke publicatie. */
-const VERSION = 'deeli-2026-12-11-1';
+const VERSION = 'deeli-2026-12-11-2';
 const SHELL = [
   './',
   './index.html',

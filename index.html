@@ -161,6 +161,8 @@ ul{list-style:none}
 .gift .who{flex:1;transition:color 200ms ease-out}
 .gift.bought .who{color:var(--sub);text-decoration:line-through;text-decoration-thickness:1px}
 .gift .pr{font-size:14px;color:var(--sub)}
+.gift{-webkit-touch-callout:none}
+.gift:active{background:color-mix(in srgb,var(--accent) 6%,transparent);transition:none}
 /* Extra velden voor een cadeau-idee */
 .gift-row{display:flex;gap:12px;margin-top:4px}
 .gift-row .field{font-size:17px;height:46px}
@@ -493,11 +495,18 @@ textarea{font:inherit;color:inherit}
 .pp-tot b{display:block;font:300 44px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:-.06em;color:var(--s-accent)}
 .pp-tot.neg b{color:#D93B2B}.pp-tot.zero b{color:var(--sub)}
 .pp-tot small{display:block;margin-top:8px;font-size:14px;color:var(--sub)}
-.pp-log{max-height:180px;overflow-y:auto;overscroll-behavior:contain}
+.pp-log{max-height:180px;overflow-y:auto;overflow-x:hidden;padding:0 8px;margin:0 -8px;overscroll-behavior:contain}
 .pp-log li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:var(--hair) solid var(--line);font-size:15px}
 .pp-log small{display:block;font-size:12px;color:var(--sub)}
 .pp-log b{font:400 14px/1 "Martian Mono",ui-monospace,monospace;color:var(--s-accent);white-space:nowrap}
 .pp-log b.neg{color:#D93B2B}.pp-log b.st{color:var(--sub)}
+.pp-log li[data-k]{margin:0 -8px;padding:0 8px;border-radius:10px;-webkit-touch-callout:none;transition:background-color 140ms ease-out}
+.pp-log li[data-k]:active{background:color-mix(in srgb,var(--s-accent) 9%,transparent)}
+.pe-eur{font:300 30px/1 "Martian Mono",ui-monospace,monospace;color:var(--s-accent);margin-right:4px}
+.pay2 .pe-amt{width:0;font:300 30px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:-.04em;color:var(--s-accent)}
+.pe-dir{margin-top:12px}
+.pp-back{height:34px;padding:0 4px;font-size:13px;color:var(--ink)}
+.pp-back:active{opacity:.55}
 .pp-act{display:grid;gap:8px;margin-top:14px}
 .pp-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:999px;border:var(--hair) solid var(--ink);font-size:16px;font-weight:500;transition:transform 120ms var(--out)}
 .pp-btn:active{transform:scale(.97)}
@@ -1136,6 +1145,7 @@ const ORN = {
   love:'<path d="M0 6C-4.5 2.6-7.5 0-7.5-3.2a3.7 3.7 0 0 1 7.5-1.2 3.7 3.7 0 0 1 7.5 1.2C7.5 0 4.5 2.6 0 6Z"/>',
   bday:'<path d="M-2.2 7V-2.5H2.2V7M0 -2.5V-5"/><path d="M0 -6.2C-1.6 -8.2-.6-10 0-11c.6 1 1.6 2.8 0 4.8Z"/>',
 };
+const prEur = v => Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ',');
 const WTABS = ['Mijn wensen', 'Cadeau-ideeën'];
 function wishBody() {
   const w = state.wish;
@@ -1147,11 +1157,11 @@ function wishBody() {
   if (!w.gifts.length) return `<div class="empty">Nog geen cadeau-ideeën.</div>`;
   const people = [...new Set(w.gifts.map(g => g.voor))];
   const tot = w.gifts.reduce((s, g) => s + (g.pr || 0), 0);
-  return `<div class="sub-h">Per persoon <small class="mono">${w.gifts.filter(g => g.k).length}/${w.gifts.length} gekocht · € ${tot}</small></div>
+  return `<div class="sub-h">Per persoon <small class="mono">${w.gifts.filter(g => g.k).length}/${w.gifts.length} gekocht · € ${prEur(tot)}</small></div>
   ${people.map(p => {
     const gs = w.gifts.map((g, i) => ({ g, i })).filter(x => x.g.voor === p);
     return `<div class="gp"><div class="gp-h"><b>${esc(p)}</b><small class="mono">${gs.filter(x => x.g.k).length}/${gs.length}</small></div>
-    <ul>${gs.map(({ g, i }) => `<li class="gift${g.k ? ' bought' : ''}${g.fresh ? ' fresh' : ''}"><span class="who">${esc(g.t)}</span><span class="pr mono">${g.pr != null ? '€ ' + g.pr : ''}</span><button class="pill" data-g="${i}" aria-pressed="${g.k}">${g.k ? 'Gekocht' : 'Kopen'}</button></li>`).join('')}</ul></div>`;
+    <ul>${gs.map(({ g, i }) => `<li class="gift${g.k ? ' bought' : ''}${g.fresh ? ' fresh' : ''}" data-gi="${i}"><span class="who">${esc(g.t)}</span><span class="pr mono">${g.pr != null ? '€ ' + prEur(g.pr) : ''}</span><button class="pill" data-g="${i}" aria-pressed="${g.k}">${g.k ? 'Gekocht' : 'Kopen'}</button></li>`).join('')}</ul></div>`;
   }).join('')}`;
 }
 function renderWish() {
@@ -1474,11 +1484,42 @@ panes[2].addEventListener('click', async e => {
   if (w) { setWishTab(+w.dataset.w); return; }
   const b = e.target.closest('[data-g]');
   if (b) { const g = state.wish.gifts[+b.dataset.g]; g.k = !g.k; b.setAttribute('aria-pressed', g.k); b.textContent = g.k ? 'Gekocht' : 'Kopen'; b.closest('.gift').classList.toggle('bought', g.k); if (g.k) haptic(); persist(); return; }
+  const gi = e.target.closest('[data-gi]'); if (gi) { editGift(+gi.dataset.gi); return; }
   const ln = e.target.closest('[data-ln]'); if (ln) { editWishList(+ln.dataset.ln); return; }
   const sh = e.target.closest('[data-share]'); if (sh) { shareWish(state.wish.lists[+sh.dataset.share]); return; }
   if (e.target.closest('[data-act="newlist"]')) { editWishList(null); return; }
   const wi = e.target.closest('[data-wi]'); if (wi) editWish(+wi.closest('[data-l]').dataset.l, +wi.dataset.wi);
 });
+// Een cadeau-idee aanpassen (wat, voor wie, prijs, gekocht) of verwijderen
+function editGift(gi) {
+  const g = state.wish.gifts[gi];
+  const ppl = [...new Set(state.wish.gifts.map(x => x.voor).filter(v => v !== 'Nog te kiezen'))];
+  const mark = f => { const v = f.querySelector('[name=voor]').value.trim().toLowerCase(); f.querySelectorAll('[data-who]').forEach(b => b.setAttribute('aria-pressed', b.dataset.who.toLowerCase() === v)); };
+  Sheet2.open({
+    chip:`Cadeau-idee · ${g.voor}`, accent:MODULES[2].accent, focus:'[name=t]',
+    html:`<div class="sheet-row"><input class="field" name="t" value="${esc(g.t)}" placeholder="Cadeau-idee" enterkeyhint="done" autocapitalize="sentences">${SAVE_BTN}</div>
+      <div class="s2-lab mono">VOOR WIE?</div>
+      ${ppl.length ? `<div class="people keep">${ppl.map(n => `<button type="button" data-who="${esc(n)}" aria-pressed="${n === g.voor}">${esc(n)}</button>`).join('')}</div>` : ''}
+      <div class="gift-row"><input class="field" name="voor" value="${g.voor === 'Nog te kiezen' ? '' : esc(g.voor)}" placeholder="Voor wie?" enterkeyhint="done" autocapitalize="words">
+        <input class="field amt" name="pr" value="${g.pr != null ? String(g.pr).replace('.', ',') : ''}" inputmode="decimal" placeholder="€ prijs" enterkeyhint="done"></div>
+      ${chipRow('k', [['1', 'Gekocht']], g.k ? '1' : '', 'single')}
+      <div class="s2-foot"><span></span><button type="button" class="s2-del" data-del>Verwijder</button></div>`,
+    onClick(e, f) {
+      if (e.target.closest('[data-del]')) { state.wish.gifts.splice(gi, 1); Sheet2.close(); rerender(2); toast('Cadeau-idee verwijderd'); return; }
+      const w = e.target.closest('[data-who]');
+      if (w) { const inp = f.querySelector('[name=voor]'); inp.value = inp.value.trim() === w.dataset.who ? '' : w.dataset.who; mark(f); haptic(); return; }
+      chipToggle(e, f, true);
+    },
+    onInput(e, f) { if (e.target.name === 'voor') mark(f); },
+    onSubmit(f) {
+      const t = f.querySelector('[name=t]').value.trim(); if (!t) return false;
+      const voor = f.querySelector('[name=voor]').value.trim() || 'Nog te kiezen', pr = parseFloat(f.querySelector('[name=pr]').value.replace(/\s/g, '').replace(',', '.'));
+      const known = state.wish.gifts.find(x => x !== g && x.voor.toLowerCase() === voor.toLowerCase());
+      Object.assign(g, { t, voor: known ? known.voor : voor, pr: isNaN(pr) ? null : pr, k: pick(f, 'k') === '1' });
+      rerender(2); toast('Bewaard');
+    },
+  });
+}
 // Delen: het deelblad van iOS (Berichten, WhatsApp…), anders kopiëren
 async function shareWish(L) {
   const text = `${L.n}:\n` + L.items.map(t => '• ' + t).join('\n');
@@ -1538,15 +1579,41 @@ function openPerson(i) {
     chip:`Betalingen · ${p.n}`, accent:MODULES[1].accent, cls:'pay2',
     html:`<div class="pp-tot${v < 0 ? ' neg' : ''}${settled ? ' zero' : ''}"><b>${eur(v)}</b><small>${settled ? 'Vereffend, niets meer open' : v > 0 ? `${esc(p.n)} moet jou nog betalen` : `Jij moet ${esc(p.n)} nog betalen`}</small></div>
       <div class="s2-lab mono">GESCHIEDENIS · ${p.log.length}</div>
-      <ul class="pp-log">${p.log.slice().reverse().map(x => `<li><span>${esc(x.note || (x.v > 0 ? 'Voorgeschoten' : 'Te betalen'))}<small>${dmy(x.at)}</small></span><b class="${x.settle ? 'st' : x.v < 0 ? 'neg' : ''}">${eur(x.v)}</b></li>`).join('')}</ul>
+      <ul class="pp-log">${p.log.map((x, k) => ({ x, k })).reverse().map(({ x, k }) => `<li data-k="${k}"><span>${esc(x.note || (x.v > 0 ? 'Voorgeschoten' : 'Te betalen'))}<small>${dmy(x.at)}</small></span><b class="${x.settle ? 'st' : x.v < 0 ? 'neg' : ''}">${eur(x.v)}</b></li>`).join('')}</ul>
       <div class="pp-act">${settled ? '' : `<button type="button" class="pp-btn main" data-a="settle">${v > 0 ? `${esc(p.n)} heeft terugbetaald` : `Ik heb ${esc(p.n)} betaald`}</button>`}
         <button type="button" class="pp-btn" data-a="add">${PLUS} Nieuw bedrag</button></div>
       <div class="s2-foot"><button type="button" class="s2-del" data-del>Verwijder ${esc(p.n)}</button></div>`,
     onClick(e) {
       if (e.target.closest('[data-del]')) { state.pay.splice(i, 1); Sheet2.close(); rerender(1); toast(`${p.n} verwijderd`); return; }
+      const row = e.target.closest('[data-k]'); if (row) { editPayEntry(i, +row.dataset.k); return; }
       const a = e.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'settle') { p.log.push({ v:-v, note: v > 0 ? 'Terugbetaald' : 'Betaald', at:Date.now(), settle:true }); Sheet2.close(); rerender(1); haptic(); toast(`${p.n} vereffend`); }
       if (a.dataset.a === 'add') { Sheet2.close(true); openSheet(1, v < 0 ? 'Ik moet' : 'Ik krijg', { name: p.n }); }
+    },
+  });
+}
+
+// Eén post aanpassen (bedrag, richting, waarvoor) of verwijderen; daarna terug naar de persoon
+function editPayEntry(i, k) {
+  const p = state.pay[i], x = p.log[k];
+  const amtStr = Math.abs(x.v).toFixed(2).replace('.', ',').replace(/,00$/, '');
+  Sheet2.open({
+    chip:`Betalingen · ${p.n} · ${dmy(x.at)}`, accent:MODULES[1].accent, cls:'pay2', focus:'[name=amt]',
+    html:`<div class="sheet-row"><span class="pe-eur">€</span><input class="field pe-amt" name="amt" value="${amtStr}" inputmode="decimal" enterkeyhint="done" placeholder="0,00" aria-label="Bedrag">${SAVE_BTN}</div>
+      ${chipRow('dir', [['1', `${esc(p.n)} moet mij`], ['-1', `Ik moet ${esc(p.n)}`]], x.v < 0 ? '-1' : '1', 'pe-dir')}
+      <input class="field" name="note" value="${esc(x.note || '')}" placeholder="Waarvoor?" enterkeyhint="done" autocapitalize="sentences">
+      <div class="s2-foot"><button type="button" class="pp-back" data-back>← ${esc(p.n)}</button><button type="button" class="s2-del" data-del>Verwijder deze post</button></div>`,
+    onClick(e, f) {
+      if (e.target.closest('[data-back]')) { openPerson(i); return; }
+      if (e.target.closest('[data-del]')) { p.log.splice(k, 1); rerender(1); haptic(); toast('Post verwijderd'); openPerson(i); return; }
+      chipToggle(e, f);
+    },
+    onSubmit(f) {
+      const n = Math.abs(parseFloat(f.querySelector('[name=amt]').value.replace(/\s/g, '').replace(',', '.')) || 0);
+      if (!n) { f.querySelector('[name=amt]').focus({ preventScroll:true }); return false; }
+      x.v = n * (pick(f, 'dir') === '-1' ? -1 : 1); x.note = f.querySelector('[name=note]').value.trim();
+      rerender(1); toast(`Aangepast · saldo ${eur(payNet(p))}`); openPerson(i);
+      return false;                                   // het blad blijft open, nu weer met de persoon
     },
   });
 }
