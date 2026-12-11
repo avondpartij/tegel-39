@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Deeli: een fineline d waarvan de buik een glazen druppel is, met daarin een fineline e -->
+  <defs>
+    <radialGradient id="glass" cx="34%" cy="26%" r="80%">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#E9ECF6" stop-opacity=".55"/>
+    </radialGradient>
+    <linearGradient id="opal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DDF5EE"/><stop offset=".35" stop-color="#F8DDEB"/><stop offset=".65" stop-color="#E2E3FF"/><stop offset="1" stop-color="#FFF1D6"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="22"/><feOffset dy="26"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#F7F6F3"/>
+  <!-- millimeterpapier -->
+  <g stroke="#0A0A0A" stroke-opacity=".05" stroke-width="2">
+    <path d="M0 256H1024M0 512H1024M0 768H1024M256 0V1024M512 0V1024M768 0V1024"/>
+  </g>
+  <!-- de steel van de d -->
+  <path d="M700 196V812" stroke="#0A0A0A" stroke-width="14" stroke-linecap="round"/>
+  <!-- de glazen buik -->
+  <g filter="url(#shadow)">
+    <circle cx="484" cy="604" r="216" fill="url(#opal)" opacity=".55"/>
+    <circle cx="484" cy="604" r="216" fill="url(#glass)"/>
+  </g>
+  <circle cx="484" cy="604" r="216" fill="none" stroke="#0A0A0A" stroke-width="14"/>
+  <ellipse cx="408" cy="470" rx="78" ry="34" fill="#fff" opacity=".9" transform="rotate(-24 408 470)"/>
+  <!-- de e, in fineline -->
+  <path d="M374 610H594A110 110 0 1 0 562 688" fill="none" stroke="#0A0A0A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
